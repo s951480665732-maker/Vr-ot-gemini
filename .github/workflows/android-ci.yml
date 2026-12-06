@@ -24,11 +24,15 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Download MediaPipe Hand Model & Build APK
+      - name: Unpack ZIP, Download Model & Build APK
         run: |
+          if [ -f "VRBoxWorkspace.zip" ]; then
+            unzip -o VRBoxWorkspace.zip
+          fi
           SETTINGS=$(find . -name 'settings.gradle.kts' | head -n 1)
           if [ -z "$SETTINGS" ]; then
-            echo "Ошибка: settings.gradle.kts не найден. Загрузите файлы проекта из VRBoxWorkspace.zip в репозиторий."
+            echo "Ошибка: загрузите VRBoxWorkspace.zip или распакованные файлы проекта в корень репозитория."
+            ls -la
             exit 1
           fi
           ROOT_DIR=$(dirname "$SETTINGS")

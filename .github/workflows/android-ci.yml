@@ -24,18 +24,22 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Download MediaPipe Hand Model
+      - name: Download MediaPipe Hand Model & Build APK
         run: |
-          mkdir -p app/src/main/assets
-          curl -L -o app/src/main/assets/hand_landmarker.task \
+          SETTINGS=$(find . -name 'settings.gradle.kts' | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "Ошибка: settings.gradle.kts не найден. Загрузите файлы проекта из VRBoxWorkspace.zip в репозиторий."
+            exit 1
+          fi
+          ROOT_DIR=$(dirname "$SETTINGS")
+          mkdir -p "$ROOT_DIR/app/src/main/assets"
+          curl -L -o "$ROOT_DIR/app/src/main/assets/hand_landmarker.task" \
             https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
-
-      - name: Build Debug APK
-        run: gradle assembleDebug
+          cd "$ROOT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: vrbox-workspace-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
